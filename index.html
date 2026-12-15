@@ -43,8 +43,11 @@ background:radial-gradient(circle at 30% 30%,#ff9cc0,#e8507f);border-radius:50% 
 @keyframes bob{50%{transform:translateY(-8px)}}
 .paper{background:#f3dfb4;border:6px solid #d9b877;padding:18px;max-width:420px;max-height:62vh;overflow-y:auto;text-align:left;color:#3a2a14;font-size:11px;line-height:2}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:520px;width:100%;max-height:60vh;overflow-y:auto}
-.ph{aspect-ratio:1;background:var(--card);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--pink);padding:6px;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover}
+.ph{aspect-ratio:1;background:var(--card);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--pink);padding:6px;overflow:hidden;cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.lightbox{position:fixed;inset:0;background:rgba(42,20,70,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.lightbox.on{display:flex}
+.lightbox img{max-width:min(85vw,380px);max-height:75vh;border:6px solid #fff;background:var(--card);image-rendering:pixelated}
 .track{background:var(--card);border:4px solid #fff;padding:12px;max-width:340px;width:100%;text-align:left}
 .track audio{width:100%;margin-top:8px}
 .small{font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
@@ -102,6 +105,11 @@ background:radial-gradient(circle at 30% 30%,#ff9cc0,#e8507f);border-radius:50% 
   <div class="grid" id="grid"></div>
 </section>
 
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('on')">
+  <img id="lightboxImg" alt="Memory preview">
+</div>
+
 <!-- MUSIC -->
 <section class="screen" id="music">
   <h2>Our Playlist 🎵</h2>
@@ -116,7 +124,20 @@ const CONFIG = {
   hint: "your birthday (day + month)",
   intro: ["Enjoy your birthday!!!!", "Hi! I prepared this gift just for you."],
   letter: "Happy Birthday, Friend!\n\nYou make every day brighter with your smile and every moment better just by being around. I’m so lucky to have you in my life.\n\nI can’t wait for all the adventures, laughs, and memories we’ll share this year.\n\nI hope your birthday is as amazing as you are.",
-  photos: [],   // add image sources (data URIs), e.g. "data:image/jpeg;base64,..."
+  photos: [
+    // 1. Pixel Birthday Cake
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23ffe3ef'/><rect x='2' y='3' width='1' height='1' fill='%23ffd166'/><rect x='13' y='4' width='1' height='1' fill='%23ffd166'/><rect x='7' y='1' width='2' height='2' fill='%23ffd166'/><rect x='7' y='3' width='2' height='3' fill='%23ff8fb8'/><rect x='3' y='6' width='10' height='2' fill='%23ffffff'/><rect x='4' y='8' width='1' height='1' fill='%23ffffff'/><rect x='8' y='8' width='1' height='1' fill='%23ffffff'/><rect x='11' y='8' width='1' height='1' fill='%23ffffff'/><rect x='3' y='8' width='10' height='2' fill='%23ff9db8'/><rect x='3' y='10' width='10' height='3' fill='%23c9a6ff'/><rect x='2' y='13' width='12' height='1' fill='%236b3fa0'/></svg>",
+    // 2. Dreamy Sunset & Clouds
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='4' fill='%238b7bd8'/><rect y='4' width='16' height='3' fill='%23c58fd6'/><rect y='7' width='16' height='3' fill='%23ff9db8'/><rect y='10' width='16' height='6' fill='%23ffc59a'/><rect x='2' y='2' width='1' height='1' fill='%23ffffff'/><rect x='12' y='1' width='1' height='1' fill='%23ffffff'/><rect x='14' y='4' width='1' height='1' fill='%23ffffff'/><rect x='6' y='7' width='4' height='3' fill='%23fff3b0'/><rect x='7' y='6' width='2' height='1' fill='%23fff3b0'/><rect x='1' y='12' width='5' height='2' fill='%23ffffff'/><rect x='2' y='11' width='3' height='1' fill='%23ffffff'/><rect x='10' y='11' width='5' height='2' fill='%23ffffff'/><rect x='11' y='10' width='3' height='1' fill='%23ffffff'/></svg>",
+    // 3. Pixel Heart & Sparkles
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23f5e6ff'/><rect x='1' y='2' width='1' height='1' fill='%23ffd166'/><rect x='14' y='3' width='1' height='1' fill='%23ff8fb8'/><rect x='2' y='13' width='1' height='1' fill='%23ff8fb8'/><rect x='13' y='12' width='1' height='1' fill='%23ffd166'/><path d='M3 4h3v1h1v1h2V5h1V4h3v1h1v3h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4V9H3V8H2V5h1V4z' fill='%23e8507f'/><rect x='4' y='5' width='1' height='1' fill='%23ffc2d9'/><rect x='3' y='6' width='2' height='1' fill='%23ffc2d9'/></svg>",
+    // 4. Party Balloons & Confetti
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23e8f4ff'/><rect x='3' y='2' width='4' height='4' fill='%23ff8fb8'/><rect x='4' y='1' width='2' height='1' fill='%23ff8fb8'/><rect x='4' y='6' width='2' height='1' fill='%23ff8fb8'/><rect x='4' y='3' width='1' height='1' fill='%23ffffff'/><rect x='4' y='7' width='1' height='6' fill='%236b3fa0'/><rect x='9' y='3' width='4' height='4' fill='%239d7be8'/><rect x='10' y='2' width='2' height='1' fill='%239d7be8'/><rect x='10' y='7' width='2' height='1' fill='%239d7be8'/><rect x='10' y='4' width='1' height='1' fill='%23ffffff'/><rect x='11' y='8' width='1' height='6' fill='%236b3fa0'/><rect x='2' y='10' width='1' height='1' fill='%23ffd166'/><rect x='14' y='6' width='1' height='1' fill='%23ff8fb8'/><rect x='7' y='12' width='1' height='1' fill='%237bdff2'/><rect x='1' y='4' width='1' height='1' fill='%237bdff2'/></svg>",
+    // 5. Pixel Flower Bouquet
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23fff0f6'/><rect x='7' y='5' width='2' height='9' fill='%2352b788'/><rect x='4' y='8' width='1' height='5' fill='%2352b788'/><rect x='5' y='11' width='2' height='2' fill='%232d6a4f'/><rect x='11' y='8' width='1' height='5' fill='%2352b788'/><rect x='9' y='11' width='2' height='2' fill='%232d6a4f'/><rect x='6' y='2' width='4' height='4' fill='%23ff758f'/><rect x='7' y='3' width='2' height='2' fill='%23fff3b0'/><rect x='3' y='5' width='3' height='3' fill='%23ff8fb8'/><rect x='4' y='6' width='1' height='1' fill='%23ffd166'/><rect x='10' y='5' width='3' height='3' fill='%23b388eb'/><rect x='11' y='6' width='1' height='1' fill='%23ffd166'/></svg>",
+    // 6. Starry Night & Moon
+    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%233c2463'/><path d='M5 3h3v1H6v4h2v1H5V8H4V4h1V3z' fill='%23ffe66d'/><rect x='11' y='3' width='1' height='3' fill='%23ffffff'/><rect x='10' y='4' width='3' height='1' fill='%23ffffff'/><rect x='2' y='2' width='1' height='1' fill='%23ffc59a'/><rect x='13' y='9' width='1' height='1' fill='%23ffffff'/><rect x='4' y='11' width='1' height='1' fill='%23ffc59a'/><rect x='9' y='10' width='1' height='1' fill='%23ffffff'/><rect y='14' width='16' height='2' fill='%238b7bd8'/><rect x='2' y='13' width='5' height='1' fill='%23c58fd6'/><rect x='10' y='13' width='5' height='1' fill='%23c58fd6'/></svg>"
+  ],
   songs: []     // e.g. {title:"Song name", src:"data:audio/mpeg;base64,..."}
 };
 /* ============================ */
@@ -191,7 +212,9 @@ const grid = $('grid');
 if(CONFIG.photos.length){
   CONFIG.photos.forEach(src => {
     const d = document.createElement('div'); d.className = 'ph';
-    const i = document.createElement('img'); i.src = src; d.appendChild(i); grid.appendChild(d);
+    const i = document.createElement('img'); i.src = src;
+    d.onclick = () => { $('lightboxImg').src = src; $('lightbox').classList.add('on'); };
+    d.appendChild(i); grid.appendChild(d);
   });
 } else {
   for(let i = 1; i <= 6; i++){
