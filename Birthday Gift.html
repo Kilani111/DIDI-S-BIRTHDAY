@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy Birthday!</title>
+<meta name="claude:search" content="A pixel-art style birthday gift website. Visitors press start, enter a 4-digit password on a heart keypad, then choose one of three gifts: a letter, a photo gallery, or music. Looks like a retro dreamy sunset game with pink and purple clouds.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#6b3fa0;--pink:#ff8fb8;--soft:#ffe3ef;--card:#fff0f6;--text:#4a2a73;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;color:var(--text);
+background:linear-gradient(180deg,#8b7bd8 0%,#c58fd6 45%,#ff9db8 80%,#ffc59a 100%);overflow:hidden;font-size:12px;line-height:1.7}
+.cloud{position:fixed;bottom:-30px;width:140%;left:-20%;height:110px;background:
+radial-gradient(circle at 10% 60%,#fff 0 38px,transparent 39px),radial-gradient(circle at 28% 40%,#fbe9ff 0 50px,transparent 51px),
+radial-gradient(circle at 50% 65%,#fff 0 44px,transparent 45px),radial-gradient(circle at 72% 45%,#ffeaf3 0 52px,transparent 53px),
+radial-gradient(circle at 92% 62%,#fff 0 40px,transparent 41px);opacity:.9;pointer-events:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:18px;overflow-y:auto}
+.screen.on{display:flex}
+h1,h2{margin:0;color:#fff;text-shadow:3px 3px 0 var(--ink);font-weight:400;line-height:1.6}
+h1{font-size:22px}h2{font-size:16px}
+.btn{font-family:inherit;font-size:13px;padding:12px 22px;border:3px solid var(--ink);background:#c9a6ff;color:var(--ink);border-radius:999px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.avatar{font-size:64px;line-height:1}
+.bubble{background:#fff;border:4px solid var(--pink);padding:16px;max-width:300px;color:#e0508a;box-shadow:0 0 0 4px #fff}
+.hearts{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:14px;font-size:20px;z-index:5}
+.pw{background:var(--card);border:4px solid #fff;padding:18px;max-width:320px;width:100%}
+.slots{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.slot{width:44px;height:44px;border:3px solid var(--pink);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink);background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{font-family:inherit;font-size:16px;aspect-ratio:1.1;border:none;background:none;cursor:pointer;color:#fff;position:relative;font-size:15px;
+background:radial-gradient(circle at 30% 30%,#ff9cc0,#e8507f);border-radius:50% 50% 45% 45%/55% 55% 45% 45%;padding:0;min-height:48px}
+.key:active{transform:scale(.92)}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.gifts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.gift{font-size:56px;background:none;border:none;cursor:pointer;position:relative;padding:4px;animation:bob 1.6s ease-in-out infinite}
+.gift:nth-child(2){animation-delay:.2s}.gift:nth-child(3){animation-delay:.4s}
+.gift.done::after{content:"✓";position:absolute;right:-2px;top:-6px;font-family:inherit;font-size:16px;background:#fff;color:#2a9d5c;border:3px solid #2a9d5c;border-radius:50%;width:28px;height:28px;line-height:22px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.paper{background:#f3dfb4;border:6px solid #d9b877;padding:18px;max-width:420px;max-height:62vh;overflow-y:auto;text-align:left;color:#3a2a14;font-size:11px;line-height:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-width:520px;width:100%;max-height:60vh;overflow-y:auto}
+.ph{aspect-ratio:1;background:var(--card);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--pink);padding:6px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.track{background:var(--card);border:4px solid #fff;padding:12px;max-width:340px;width:100%;text-align:left}
+.track audio{width:100%;margin-top:8px}
+.small{font-size:9px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+.back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:5;font-size:10px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="cloud"></div>
+<div class="hearts" id="hearts">❤️🤍🤍</div>
+<button class="btn back" id="back" style="display:none" onclick="go('gifts')">← Gifts</button>
+
+<!-- 1 START -->
+<section class="screen on" id="start">
+  <div class="avatar">🎂</div>
+  <h1 id="title">HAPPY<br>BIRTHDAY!</h1>
+  <button class="btn" onclick="go('pass')">START</button>
+</section>
+
+<!-- 2 PASSWORD -->
+<section class="screen" id="pass">
+  <div class="pw" id="pw">
+    <div id="pwTitle" style="color:var(--ink)">Guess the password</div>
+    <div class="slots" id="slots"></div>
+    <div class="pad" id="pad"></div>
+  </div>
+  <div class="small">Hint: <span id="hint"></span></div>
+</section>
+
+<!-- 3 INTRO -->
+<section class="screen" id="intro">
+  <div class="avatar">🥳</div>
+  <div class="bubble" id="bubble"></div>
+  <button class="btn" onclick="nextIntro()">➜</button>
+</section>
+
+<!-- 4 GIFTS -->
+<section class="screen" id="gifts">
+  <h2>Choose Your Gifts</h2>
+  <div class="gifts">
+    <button class="gift" id="g-letter" onclick="openGift('letter')">🎁</button>
+    <button class="gift" id="g-pics" onclick="openGift('pics')">🎁</button>
+    <button class="gift" id="g-music" onclick="openGift('music')">🎁</button>
+  </div>
+  <div class="small">Open all three 💝</div>
+</section>
+
+<!-- LETTER -->
+<section class="screen" id="letter">
+  <div class="paper" id="letterText"></div>
+</section>
+
+<!-- PICS -->
+<section class="screen" id="pics">
+  <h2>Memories 📸</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- MUSIC -->
+<section class="screen" id="music">
+  <h2>Our Playlist 🎵</h2>
+  <div id="tracks"></div>
+</section>
+
+<script>
+/* ====== EDIT THIS PART ====== */
+const CONFIG = {
+  name: "Friend",
+  password: "1612",                 // 4 digits, e.g. birthday as DDMM
+  hint: "your birthday (day + month)",
+  intro: ["Enjoy your birthday!!!!", "Hi! I prepared this gift just for you."],
+  letter: "Happy Birthday, Friend!\n\nYou make every day brighter with your smile and every moment better just by being around. I’m so lucky to have you in my life.\n\nI can’t wait for all the adventures, laughs, and memories we’ll share this year.\n\nI hope your birthday is as amazing as you are.",
+  photos: [],   // add image sources (data URIs), e.g. "data:image/jpeg;base64,..."
+  songs: []     // e.g. {title:"Song name", src:"data:audio/mpeg;base64,..."}
+};
+/* ============================ */
+
+const $ = id => document.getElementById(id);
+let entered = "", introStep = 0, opened = new Set();
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+  $('back').style.display = ['letter','pics','music'].includes(id) ? 'block' : 'none';
+  if(id !== 'music') document.querySelectorAll('audio').forEach(a => a.pause());
+}
+
+$('title').innerHTML = "HAPPY<br>BIRTHDAY,<br>" + CONFIG.name.toUpperCase() + "!";
+$('hint').textContent = CONFIG.hint;
+
+/* keypad */
+function drawSlots(){
+  $('slots').innerHTML = "";
+  for(let i = 0; i < 4; i++){
+    const d = document.createElement('div');
+    d.className = 'slot';
+    d.textContent = entered[i] || "★";
+    $('slots').appendChild(d);
+  }
+}
+const keys = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+keys.forEach(k => {
+  const b = document.createElement('button');
+  b.className = 'key'; b.textContent = k;
+  b.onclick = () => press(k);
+  $('pad').appendChild(b);
+});
+function press(k){
+  if(entered.length >= 4 || !/\d/.test(k)) return;
+  entered += k; drawSlots();
+  if(entered.length === 4){
+    if(entered === CONFIG.password){
+      $('pwTitle').textContent = "You got it!";
+      setTimeout(() => { go('intro'); showIntro(); }, 900);
+    } else {
+      $('pw').classList.add('shake');
+      setTimeout(() => { $('pw').classList.remove('shake'); entered = ""; drawSlots(); }, 450);
+    }
+  }
+}
+drawSlots();
+
+/* intro */
+function showIntro(){ $('bubble').textContent = CONFIG.intro[introStep]; }
+function nextIntro(){
+  introStep++;
+  if(introStep >= CONFIG.intro.length){ go('gifts'); return; }
+  showIntro();
+}
+
+/* gifts */
+function openGift(n){
+  opened.add(n);
+  $('g-' + n).classList.add('done');
+  const h = ["🤍🤍🤍","❤️🤍🤍","❤️❤️🤍","❤️❤️❤️"][opened.size];
+  $('hearts').textContent = h;
+  go(n);
+}
+
+/* letter */
+$('letterText').innerHTML = CONFIG.letter.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>");
+
+/* photos */
+const grid = $('grid');
+if(CONFIG.photos.length){
+  CONFIG.photos.forEach(src => {
+    const d = document.createElement('div'); d.className = 'ph';
+    const i = document.createElement('img'); i.src = src; d.appendChild(i); grid.appendChild(d);
+  });
+} else {
+  for(let i = 1; i <= 6; i++){
+    const d = document.createElement('div'); d.className = 'ph'; d.textContent = "photo " + i; grid.appendChild(d);
+  }
+}
+
+/* music */
+const tr = $('tracks');
+if(CONFIG.songs.length){
+  CONFIG.songs.forEach(s => {
+    const d = document.createElement('div'); d.className = 'track';
+    const t = document.createElement('div'); t.textContent = "♪ " + s.title;
+    const a = document.createElement('audio'); a.controls = true; a.src = s.src;
+    a.onplay = () => document.querySelectorAll('audio').forEach(o => { if(o !== a) o.pause(); });
+    d.appendChild(t); d.appendChild(a); tr.appendChild(d);
+    tr.appendChild(document.createElement('br'));
+  });
+} else {
+  tr.innerHTML = '<div class="track">No songs added yet 🎶</div>';
+}
+</script>
+</body>
+</html>
